@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console Launcher</title>
+<meta name="description" content="Console Launcher : un hub qui réunit tes consoles recréées. Télécharge-le pour Windows ou Linux.">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html { background: #030407; color: #fff; font-family: "Segoe UI", system-ui, sans-serif; scroll-behavior: smooth; }
+  a { color: inherit; }
+  :root { --acc: #35e1ff; }
+
+  /* Hero : les menus des consoles arrivent du fond vers l'écran */
+  .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; perspective: 900px; }
+  .fly { position: absolute; left: 50%; top: 50%; width: clamp(160px, 22vw, 340px); aspect-ratio: 16 / 9; margin: 0; translate: -50% -50%;
+         border-radius: 10px; object-fit: cover; box-shadow: 0 20px 50px rgba(0,0,0,.6); opacity: 0;
+         animation: fly 14s linear infinite; animation-delay: var(--d); }
+  @keyframes fly {
+    0%   { transform: translate3d(var(--x), var(--y), -1400px) rotate(var(--r)); opacity: 0; }
+    12%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { transform: translate3d(calc(var(--x) * 3.2), calc(var(--y) * 3.2), 600px) rotate(var(--r)); opacity: 0; }
+  }
+  /* voile sombre au centre pour que le titre reste lisible par-dessus les cartes */
+  .hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 42% 36% at 50% 50%, rgba(3,4,7,.92), rgba(3,4,7,.5) 60%, transparent 100%); pointer-events: none; }
+  .hero-txt { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; text-align: center; gap: 18px; padding: 0 20px; }
+  .tag { justify-self: center; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--acc); border: 1px solid rgba(53,225,255,.4); border-radius: 999px; padding: 6px 14px; }
+  h1 { font-size: clamp(42px, 8vw, 104px); font-weight: 700; letter-spacing: -.03em; line-height: .95; }
+  .sub { font-size: clamp(16px, 2vw, 21px); color: #b9c6d3; }
+  .dl { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px; }
+  .btn { display: inline-flex; flex-direction: column; align-items: center; text-decoration: none; border-radius: 999px; padding: 14px 30px; border: 2px solid var(--acc); font-weight: 700; font-size: 17px; transition: transform .15s, background .15s; }
+  .btn small { font-weight: 400; font-size: 12px; opacity: .75; }
+  .btn.main { background: var(--acc); color: #001a22; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:focus-visible, .tile:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  .scroll { position: absolute; z-index: 2; bottom: 24px; left: 50%; translate: -50%; font-size: 13px; color: #7d8a97; text-decoration: none; }
+
+  section { max-width: 1100px; margin: 0 auto; padding: 90px 24px; }
+  h2 { font-size: clamp(28px, 4vw, 42px); font-weight: 700; letter-spacing: -.02em; display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  h2::before { content: ""; width: 5px; height: 1em; background: var(--acc); border-radius: 3px; box-shadow: 0 0 12px var(--acc); }
+
+  /* Consoles : grande capture + tuiles (même tuile que le hub) */
+  .shot { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; background: #111; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .name { font-size: 22px; font-weight: 600; margin: 18px 0 22px; }
+  .tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+  .tile { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; border: 0; padding: 0; cursor: pointer; background: #222; color: #fff; font: inherit; text-align: left; transition: transform .2s cubic-bezier(.3,1.5,.5,1); }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.3) brightness(.65); }
+  .tile span { position: absolute; left: 10px; right: 10px; bottom: 10px; font-size: 14px; font-weight: 600; text-shadow: 0 2px 6px #000; }
+  .tile.on { transform: translateY(-8px); }
+  .tile.on::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px;
+          background: conic-gradient(from var(--a), #35e1ff, #2b6dff, #35e1ff, #9ff6ff, #35e1ff);
+          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+          animation: spin 2.2s linear infinite; }
+  @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @keyframes spin { to { --a: 360deg; } }
+
+  /* Installation */
+  .os { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { background: #0b0f15; border: 1px solid #1c2530; border-radius: 16px; padding: 26px; }
+  .card h3 { font-size: 20px; margin-bottom: 16px; }
+  .card ol { padding-left: 20px; display: grid; gap: 10px; color: #c6d0da; line-height: 1.5; }
+  .card ol::marker, .card li::marker { color: var(--acc); font-weight: 700; }
+  code { font-family: Consolas, monospace; background: #16202b; padding: 1px 6px; border-radius: 5px; font-size: .92em; }
+  .card .btn { margin-top: 20px; }
+
+  footer { border-top: 1px solid #141b24; padding: 30px 24px 40px; text-align: center; color: #7d8a97; font-size: 13px; line-height: 1.8; }
+
+  @media (max-width: 760px) {
+    .tiles { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .tile span { font-size: 11px; left: 6px; right: 6px; bottom: 6px; }
+    .os { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fly { animation: none; opacity: .35; transform: translate3d(calc(var(--x) * 2), calc(var(--y) * 2), -300px) rotate(var(--r)); }
+    .tile.on::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div class="hero-txt">
+    <span class="tag">Version 1 · gratuit</span>
+    <h1>Console Launcher</h1>
+    <p class="sub">Toutes tes consoles dans un seul hub. Choisis une console, ajoute tes jeux, joue.</p>
+    <div class="dl">
+      <a class="btn main" href="https://github.com/FireXcorn/console-launcher-site/releases/latest/download/Console.Launcher.v1.zip">Télécharger pour Windows<small>.zip · 1,6 Go</small></a>
+      <a class="btn" href="https://github.com/FireXcorn/console-launcher-site/releases/latest/download/Console.Launcher.v1.Linux.tar.gz">Linux<small>.tar.gz · 1,3 Go</small></a>
+    </div>
+  </div>
+  <a class="scroll" href="#consoles">Découvrir les consoles ↓</a>
+</header>
+
+<section id="consoles">
+  <h2>Sept consoles, un seul hub</h2>
+  <img class="shot" id="shot" src="screens/switch2.jpg" alt="Menu Switch 2 recréé dans Console Launcher">
+  <p class="name" id="name">Switch 2</p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section id="installer">
+  <h2>Installer en 3 étapes</h2>
+  <div class="os">
+    <div class="card">
+      <h3>Windows</h3>
+      <ol>
+        <li>Télécharge <code>Console.Launcher.v1.zip</code>.</li>
+        <li>Extrais tout le dossier (clic droit → Extraire tout).</li>
+        <li>Lance <code>Console Launcher.exe</code>.</li>
+      </ol>
+      <a class="btn main" href="https://github.com/FireXcorn/console-launcher-site/releases/latest/download/Console.Launcher.v1.zip">Télécharger pour Windows<small>1,6 Go</small></a>
+    </div>
+    <div class="card">
+      <h3>Linux (Ubuntu)</h3>
+      <ol>
+        <li>Installe <code>libfuse2t64</code> : <code>sudo apt install libfuse2t64</code></li>
+        <li>Extrais <code>Console.Launcher.v1.Linux.tar.gz</code>.</li>
+        <li>Lance <code>Console Launcher.AppImage</code>. (Pas de Xbox sous Linux.)</li>
+      </ol>
+      <a class="btn" href="https://github.com/FireXcorn/console-launcher-site/releases/latest/download/Console.Launcher.v1.Linux.tar.gz">Télécharger pour Linux<small>1,3 Go</small></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Aucun jeu n'est inclus : tu fournis tes propres copies. Instructions complètes dans le fichier <code>LISEZ-MOI.txt</code> de chaque archive.<br>
+  Projet de fan, non affilié à Nintendo, Sony ou Microsoft. Les noms des consoles appartiennent à leurs propriétaires.<br>
+  PSP : bientôt.
+</footer>
+
+<script>
+  const consoles = [
+    ["switch2", "Switch 2"], ["ps5", "PS5"], ["xbox", "Xbox Series X"], ["3ds", "3DS"],
+    ["wii", "Wii"], ["gamecube", "GameCube"], ["snes", "Super Nintendo"],
+  ];
+
+  // Hero : 14 cartes sur une spirale, chacune décalée dans la boucle de 14 s
+  const hero = document.getElementById("hero");
+  for (let i = 0; i < 14; i++) {
+    const [id, label] = consoles[i % consoles.length];
+    const img = document.createElement("img");
+    img.className = "fly"; img.src = `screens/${id}.jpg`; img.alt = ""; img.setAttribute("aria-hidden", "true");
+    const a = i * 2.4;
+    img.style.setProperty("--x", `${Math.cos(a) * 26}vw`);
+    img.style.setProperty("--y", `${Math.sin(a) * 22}vh`);
+    img.style.setProperty("--r", `${(i % 5 - 2) * 4}deg`);
+    img.style.setProperty("--d", `${-i}s`);
+    hero.prepend(img);
+  }
+
+  // Consoles : la tuile choisie change la grande capture
+  const tiles = document.getElementById("tiles"), shot = document.getElementById("shot"), name = document.getElementById("name");
+  consoles.forEach(([id, label], i) => {
+    const b = document.createElement("button");
+    b.className = "tile" + (i ? "" : " on");
+    b.innerHTML = `<img src="screens/${id}.jpg" alt=""><span>${label}</span>`;
+    const pick = () => {
+      tiles.querySelector(".on")?.classList.remove("on");
+      b.classList.add("on");
+      shot.src = `screens/${id}.jpg`; shot.alt = `Menu ${label} recréé dans Console Launcher`; name.textContent = label;
+    };
+    b.onclick = pick; b.onmouseenter = pick; b.onfocus = pick;
+    tiles.appendChild(b);
+  });
+</script>
+</body>
+</html>
