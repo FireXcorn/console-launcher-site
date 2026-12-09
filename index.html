@@ -25,9 +25,37 @@
   header nav a { display: block; color: #fff; }
   header nav a + a { color: var(--grey); }
   header nav a:hover { color: #fff; }
-  header .get { justify-self: end; border: 1px solid #fff; border-radius: 99px; padding: 7px 14px; font-size: 12px; }
+  header .get { justify-self: end; display: inline-flex; align-items: center; gap: 10px; border: 1px solid #fff; border-radius: 99px; padding: 7px 16px; font: inherit; font-size: 12px; font-weight: 600; background: none; color: #fff; cursor: pointer; }
   header .get:hover { background: #fff; color: #000; }
+  header .get i { display: grid; gap: 3px; width: 14px; }
+  header .get i::before, header .get i::after { content: ""; height: 1.5px; background: currentColor; border-radius: 2px; }
 
+  /* Guide : documentation en plein écran */
+  #guide { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; overflow: hidden; }
+  #guide[open] { display: grid; grid-template-columns: 280px 1fr; animation: gin .5s cubic-bezier(.2,.7,.2,1); }
+  #guide::backdrop { background: rgba(0,0,0,.6); }
+  @keyframes gin { from { opacity: 0; transform: translateY(24px); } }
+  .g-side { border-right: 1px solid #1f1f1f; padding: 28px 28px 40px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .g-side .g-title { font-size: 28px; font-weight: 700; letter-spacing: -.04em; margin-bottom: 22px; }
+  .g-side a { color: var(--grey); font-size: 15px; padding: 6px 0; transition: color .2s, transform .2s; }
+  .g-side a:hover, .g-side a.on { color: #fff; transform: translateX(4px); }
+  .g-main { overflow-y: auto; padding: 28px clamp(20px, 5vw, 80px) 120px; scroll-behavior: smooth; }
+  .g-close { position: sticky; top: 0; float: right; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #fff; background: #000; color: #fff; font-size: 18px; cursor: pointer; z-index: 2; }
+  .g-close:hover { background: #fff; color: #000; }
+  .g-main article { max-width: 760px; padding: 50px 0 40px; border-bottom: 1px solid #1f1f1f; scroll-margin-top: 10px; }
+  .g-main h3 { font-size: clamp(26px, 3vw, 38px); font-weight: 700; letter-spacing: -.04em; line-height: 1.05; margin-bottom: 16px; }
+  .g-main h4 { font-size: 17px; font-weight: 600; margin: 24px 0 8px; }
+  .g-main p, .g-main li { color: #b5b5ba; }
+  .g-main p + p, .g-main ol + p, .g-main ul + p, .g-main table + p { margin-top: 14px; }
+  .g-main b { color: #fff; font-weight: 600; }
+  .g-main ol, .g-main ul { padding-left: 20px; display: grid; gap: 6px; margin-top: 8px; }
+  .g-main table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+  .g-main th, .g-main td { text-align: left; padding: 11px 12px 11px 0; border-bottom: 1px solid #1f1f1f; vertical-align: top; }
+  .g-main th { color: var(--grey); font-weight: 500; font-size: 13px; }
+  .g-main td:first-child { color: #fff; white-space: nowrap; }
+  .g-main td { color: #b5b5ba; }
+  kbd { font: 600 12px/1 "Inter Tight", sans-serif; border: 1px solid #3a3a3d; border-bottom-width: 2px; border-radius: 6px; padding: 3px 7px; color: #fff; background: #111; }
+  body.locked { overflow: hidden; }
   /* Héros */
   .hero { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 110px 20px 40px; position: relative; overflow: hidden;
           background: radial-gradient(ellipse 70% 45% at 50% 62%, #2a2a2c, #000 70%); }
@@ -144,6 +172,10 @@
   .get-it h2 { transform: scale(calc(.82 + var(--g, 1) * .18)); opacity: calc(.3 + var(--g, 1) * .7); }
 
   @media (max-width: 800px) {
+    #guide[open] { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .g-side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid #1f1f1f; padding: 14px 20px; gap: 16px; white-space: nowrap; }
+    .g-side .g-title { display: none; }
+    .g-main td:first-child { white-space: normal; }
     header { grid-template-columns: 1fr auto; }
     header nav { display: none; }
     .block { grid-template-columns: 1fr; padding: 90px 20px; }
@@ -172,7 +204,7 @@
   <nav aria-label="Sections"><a href="#consoles">Consoles</a><a href="#shop">Shop</a></nav>
   <nav aria-label="Infos"><a href="#specs">Fiche technique</a><a href="#telecharger">Installer</a></nav>
   <nav aria-label="Version"><a href="#telecharger">Version 1</a><a href="#specs">Gratuit</a></nav>
-  <a class="get" href="#telecharger">Télécharger</a>
+  <button class="get" id="openGuide" aria-haspopup="dialog" aria-controls="guide"><i></i>Guide</button>
 </header>
 
 <section class="hero">
@@ -238,6 +270,117 @@
   <span>Console Launcher v1. Instructions complètes dans le fichier LISEZ-MOI.txt de chaque archive.</span>
   <span>Projet de fan, non affilié à Nintendo, Sony ou Microsoft. Noms et logos des consoles : propriété de leurs détenteurs.</span>
 </footer>
+
+<dialog id="guide" aria-label="Guide de Console Launcher">
+  <nav class="g-side" aria-label="Sommaire du guide">
+    <p class="g-title">Guide</p>
+    <a href="#g-installer">Installer</a>
+    <a href="#g-hub">Utiliser le hub</a>
+    <a href="#g-jeux">Ajouter tes jeux</a>
+    <a href="#g-shop">Le shop</a>
+    <a href="#g-formats">Formats par console</a>
+    <a href="#g-emu">Émulateurs et BIOS</a>
+    <a href="#g-inclus">Ce qui est inclus</a>
+    <a href="#g-aide">Dépannage</a>
+  </nav>
+  <div class="g-main">
+    <button class="g-close" id="closeGuide" aria-label="Fermer le guide">✕</button>
+
+    <article id="g-installer">
+      <h3>Installer</h3>
+      <h4>Windows</h4>
+      <ol>
+        <li>Télécharge <code>Console.Launcher.v1.zip</code> (1,6 Go).</li>
+        <li>Extrais tout le dossier : clic droit sur l'archive, puis <b>Extraire tout</b>. Ne lance rien depuis l'intérieur du .zip.</li>
+        <li>Lance <code>Console Launcher.exe</code>. Rien d'autre à installer.</li>
+      </ol>
+      <h4>Linux (Ubuntu)</h4>
+      <ol>
+        <li>Installe <code>libfuse2t64</code> : <code>sudo apt install libfuse2t64</code></li>
+        <li>Extrais <code>Console.Launcher.v1.Linux.tar.gz</code>.</li>
+        <li>Lance <code>Console Launcher.AppImage</code>. La Xbox Series X n'est pas disponible sous Linux.</li>
+      </ol>
+      <p>Les instructions complètes sont aussi dans le fichier <code>LISEZ-MOI.txt</code> de chaque archive.</p>
+    </article>
+
+    <article id="g-hub">
+      <h3>Utiliser le hub</h3>
+      <p>Toutes tes consoles sont réunies sur un seul écran. <b>Tu en choisis une, elle s'ouvre en plein écran avec son vrai menu.</b> Au premier lancement, un petit guide en trois étapes te montre l'essentiel.</p>
+      <table>
+        <tr><th>Touches</th><th>Action</th></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd>, croix, souris</td><td>Choisir une console</td></tr>
+        <tr><td><kbd>Entrée</kbd>, <kbd>A</kbd>, clic</td><td>La lancer</td></tr>
+        <tr><td><kbd>Échap</kbd>, <kbd>B</kbd></td><td>Revenir en arrière. Dans une console, Échap à son menu principal te ramène au hub.</td></tr>
+        <tr><td><kbd>F2</kbd></td><td>Rouvrir le guide</td></tr>
+      </table>
+    </article>
+
+    <article id="g-jeux">
+      <h3>Ajouter tes jeux</h3>
+      <p>Chaque console a son propre guide pour ajouter tes jeux en quelques clics. <b>Il s'ouvre tout seul la première fois que tu lances la console</b> ; ensuite, touche <kbd>F2</kbd>.</p>
+      <ul>
+        <li><b>Choisir tes fichiers</b> depuis le guide ;</li>
+        <li><b>les glisser</b> directement sur la fenêtre de la console ;</li>
+        <li>ou <b>les copier</b> dans le dossier de jeux de la console.</li>
+      </ul>
+      <p>Les formats acceptés par chaque console sont dans <a href="#g-formats"><b>Formats par console</b></a>.</p>
+    </article>
+
+    <article id="g-shop">
+      <h3>Le shop</h3>
+      <p>Chaque console a sa boutique intégrée. Elle connaît toute la bibliothèque de la console et installe aussi des « recomps » : des jeux recompilés pour tourner nativement sur PC. <b>Tu fournis seulement ta copie du jeu</b> : le shop ne télécharge ni ne distribue jamais le jeu original.</p>
+      <ol>
+        <li>Ouvre la boutique de la console.</li>
+        <li>Choisis un jeu et clique sur <b>Installer</b> : le shop récupère l'outil ou l'émulateur nécessaire.</li>
+        <li>Donne ton fichier de jeu (ROM ou ISO).</li>
+        <li>Le jeu apparaît sur l'accueil de la console dès qu'il est prêt.</li>
+      </ol>
+    </article>
+
+    <article id="g-formats">
+      <h3>Formats par console</h3>
+      <table>
+        <tr><th>Console</th><th>Fichiers acceptés</th></tr>
+        <tr><td>Nintendo Switch 2</td><td><code>.nsp</code>, <code>.xci</code>, ainsi que <code>.gb</code>, <code>.gbc</code>, <code>.gba</code>, <code>.nds</code>, <code>.3ds</code></td></tr>
+        <tr><td>PlayStation 5</td><td><code>.iso</code>, <code>.cso</code>, <code>.cue</code>, <code>.chd</code>, <code>.pbp</code></td></tr>
+        <tr><td>PlayStation 4</td><td>Le dossier de chaque jeu installé (<code>CUSA…</code>, avec <code>eboot.bin</code>)</td></tr>
+        <tr><td>Xbox Series X</td><td>Jeux Xbox originale : <code>.iso</code>, <code>.xiso</code></td></tr>
+        <tr><td>Xbox 360</td><td><code>.iso</code>, <code>.xex</code>, <code>.zar</code>, ou le dossier d'un jeu extrait</td></tr>
+        <tr><td>Nintendo 3DS</td><td><code>.3ds</code>, <code>.cia</code>, <code>.cxi</code>, et <code>.nds</code> pour la DS</td></tr>
+        <tr><td>Wii</td><td><code>.iso</code>, <code>.wbfs</code>, <code>.rvz</code>, <code>.wad</code></td></tr>
+        <tr><td>GameCube</td><td><code>.iso</code>, <code>.gcm</code>, <code>.rvz</code></td></tr>
+        <tr><td>Dreamcast</td><td><code>.gdi</code>, <code>.chd</code>, <code>.cdi</code>, <code>.cue</code> (un dossier par jeu pour un <code>.gdi</code> et ses pistes)</td></tr>
+        <tr><td>PSP</td><td><code>.iso</code>, <code>.cso</code></td></tr>
+        <tr><td>Super Nintendo</td><td><code>.sfc</code>, <code>.smc</code></td></tr>
+      </table>
+      <p style="margin-top:14px">Une jaquette ? Pose une image du même nom à côté du jeu (par exemple <code>Jeu.iso</code> et <code>Jeu.jpg</code>).</p>
+    </article>
+
+    <article id="g-emu">
+      <h3>Émulateurs et BIOS</h3>
+      <p>Chaque console lance ses jeux avec son émulateur. <b>Ceux qui manquent s'installent depuis la boutique de la console</b> : par exemple Flycast pour la Dreamcast, Xenia Canary pour la Xbox 360 et shadPS4 pour la PS4.</p>
+      <p>La Xbox Series X lance les jeux Xbox originale et <b>demande le BIOS de ta propre console</b> (non fourni) : le fichier MCPX et le BIOS flash, extraits de ta console. Pour la Dreamcast, le BIOS est facultatif.</p>
+    </article>
+
+    <article id="g-inclus">
+      <h3>Ce qui est inclus</h3>
+      <p>Console Launcher est <b>un menu</b> : il lance ce que tu possèdes, avec ton propre fichier de jeu. Il ne contient, ne télécharge et ne distribue <b>aucun jeu</b>, ni clé, firmware ou BIOS de console.</p>
+      <p>Fichiers de jeu, clés et firmwares s'obtiennent uniquement à partir de ce que tu possèdes : extraits de tes propres jeux et de ta propre console.</p>
+    </article>
+
+    <article id="g-aide">
+      <h3>Dépannage</h3>
+      <table>
+        <tr><th>Problème</th><th>Que faire</th></tr>
+        <tr><td>Un jeu n'apparaît pas</td><td>Vérifie son format dans <a href="#g-formats"><b>Formats par console</b></a>, puis ajoute-le avec le guide de la console (<kbd>F2</kbd>).</td></tr>
+        <tr><td>La manette ne répond pas</td><td>Appuie sur un bouton pour la réveiller.</td></tr>
+        <tr><td>Linux : l'AppImage ne démarre pas</td><td>Installe <code>libfuse2t64</code> : <code>sudo apt install libfuse2t64</code></td></tr>
+        <tr><td>Un émulateur ne démarre pas</td><td>Réinstalle-le depuis la boutique de la console. S'il se ferme au chargement, essaie un autre moteur graphique dans ses réglages (Vulkan plutôt qu'OpenGL).</td></tr>
+        <tr><td>Signaler un bug</td><td>Ouvre un ticket sur GitHub avec ta version de Windows ou de Linux, ce que tu as fait et ce qui s'est passé.</td></tr>
+      </table>
+    </article>
+  </div>
+</dialog>
 
 <script>
   const consoles = [
@@ -317,6 +460,25 @@
     finale.style.setProperty("--g", Math.min(1, Math.max(0, (innerHeight - f.top) / (innerHeight * .6))).toFixed(3));
   }
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  // Guide : fenêtre plein écran (Échap la ferme), lien direct avec #guide
+  const guide = document.getElementById("guide"), gMain = guide.querySelector(".g-main"), gLinks = [...guide.querySelectorAll(".g-side a")];
+  function openGuide() { if (!guide.open) { guide.showModal(); document.body.classList.add("locked"); gMain.dispatchEvent(new Event("scroll")); } }
+  document.getElementById("openGuide").onclick = openGuide;
+  document.getElementById("closeGuide").onclick = () => guide.close();
+  guide.addEventListener("close", () => { document.body.classList.remove("locked"); if (location.hash.startsWith("#g")) history.replaceState(null, "", location.pathname); });
+  // Liens du sommaire et liens internes : défilent dans le guide sans toucher à la page
+  guide.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#g-"]'); if (!a) return;
+    e.preventDefault(); guide.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: still ? "auto" : "smooth" });
+  });
+  // Rubrique en cours surlignée dans le sommaire
+  gMain.addEventListener("scroll", () => {
+    let cur = gLinks[0];
+    gLinks.forEach(a => { if (guide.querySelector(a.getAttribute("href")).getBoundingClientRect().top < innerHeight * .35) cur = a; });
+    gLinks.forEach(a => a.classList.toggle("on", a === cur));
+  }, { passive: true });
+  if (location.hash === "#guide") openGuide();
 
   // Apparition au défilement
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
