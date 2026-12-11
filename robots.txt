@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://firexcorn.github.io/console-launcher-site/sitemap.xml
